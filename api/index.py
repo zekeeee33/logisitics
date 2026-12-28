@@ -30,16 +30,25 @@ def app(environ, start_response):
     )
     uri_path = urlsplit(request_uri).path if request_uri else ""
 
-    if uri_path and not uri_path.startswith("/api/index"):
-        public_path = uri_path
-    elif path in ("/api", "/api/", "/api/index", "/api/index/"):
-        public_path = "/"
-    elif path.startswith("/api/index/"):
+    if script_name.startswith("/api/index") and path in ("", "/"):
+        if uri_path and not uri_path.startswith("/api/"):
+            public_path = uri_path
+        elif uri_path.startswith("/api/index"):
+            public_path = uri_path[len("/api/index"):] or "/"
+        else:
+            public_path = "/"
+    elif path.startswith("/api/index"):
         public_path = path[len("/api/index"):] or "/"
+    elif path and not path.startswith("/api/index") and not path.startswith("/api/"):
+        public_path = path
+    elif uri_path.startswith("/api/index"):
+        public_path = uri_path[len("/api/index"):] or "/"
+    elif uri_path and not uri_path.startswith("/api/"):
+        public_path = uri_path
     elif script_name.startswith("/api/index"):
         public_path = path or "/"
     else:
-        public_path = path or "/"
+        public_path = path or uri_path or "/"
 
     if not public_path.startswith("/"):
         public_path = f"/{public_path}"
