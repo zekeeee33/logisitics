@@ -884,11 +884,10 @@ class PayrollService:
                 "Cash advances cannot be deleted from a finalized payroll period"
             )
 
-        response = self.execute(
-            self.client.table("cash_advances").delete().eq("id", advance_id).select("*")
+        self.execute(
+            self.client.table("cash_advances").delete().eq("id", advance_id)
         )
-        deleted_rows = response.data or []
-        if not deleted_rows:
+        if self._rows("cash_advances", {"id": advance_id}):
             raise FleetManagementError("Cash advance could not be deleted")
         self.execute(
             self.client.table("payroll_audit").insert(
@@ -904,7 +903,7 @@ class PayrollService:
                 }
             )
         )
-        return dict(deleted_rows[0])
+        return advance
 
     def add_overdraft(
         self,
