@@ -1442,6 +1442,22 @@ class LoadCatalogIntegrationTests(unittest.TestCase):
 
 
 class PayrollCalculationTests(unittest.TestCase):
+    def test_payroll_arrival_day_uses_arrival_timestamp_or_legacy_overnight_rule(self):
+        from payroll import PayrollService
+
+        timestamp_trip = {
+            "shipment_date": "2026-12-30",
+            "time_in": "08:00",
+            "arrival_at": "2027-01-02T01:00:00+08:00",
+        }
+        legacy_overnight_trip = {
+            "shipment_date": "2026-12-30",
+            "time_out": "18:00",
+            "time_in": "08:00",
+        }
+        self.assertEqual(PayrollService._arrival_day(timestamp_trip), "2027-01-02")
+        self.assertEqual(PayrollService._arrival_day(legacy_overnight_trip), "2026-12-31")
+
     def build_payroll_pdf_paragraph_texts(
         self,
         report,

@@ -558,6 +558,11 @@ def index() -> Any:
     return response
 
 
+@app.route("/favicon.ico")
+def favicon() -> Any:
+    return Response(status=204)
+
+
 @app.route("/dispatcher/add-trip")
 def dispatcher_add_trip() -> Any:
     if not session.get("user_id"):
@@ -1894,7 +1899,7 @@ def _trip_report_metadata(
     filters: list[str] = []
     if params["p_date_from"] or params["p_date_to"]:
         filters.append(
-            f"Shipment date: {params['p_date_from'] or 'Any'} to "
+            f"Arrival date: {params['p_date_from'] or 'Any'} to "
             f"{params['p_date_to'] or 'Any'}"
         )
     if report_type != "all":

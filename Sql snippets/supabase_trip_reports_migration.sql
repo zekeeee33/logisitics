@@ -157,6 +157,21 @@ begin
             coalesce(trip.shipment_date, trip.record_date) as trip_date,
             trip.shipment_date,
             coalesce(trip.record_date, trip.shipment_date) as date_recorded,
+            movement.departure_at,
+            movement.arrival_at,
+            case
+                when movement.arrival_at is not null
+                    then (movement.arrival_at at time zone 'Asia/Manila')::date
+                when trip.time_in is not null
+                    and coalesce(trip.shipment_date, trip.record_date) is not null
+                    then coalesce(trip.shipment_date, trip.record_date)
+                        + case
+                            when trip.time_out is not null
+                                and trip.time_in < trip.time_out
+                            then 1 else 0
+                        end
+                else null
+            end as arrival_date,
             trip.time_in,
             trip.time_out,
             trip.origin,
@@ -309,8 +324,8 @@ begin
                or coalesce(trailer_plate, '') ilike '%' || trim(p_search) || '%'
                or coalesce(origin, '') ilike '%' || trim(p_search) || '%'
                or coalesce(destination, '') ilike '%' || trim(p_search) || '%')
-          and (p_date_from is null or trip_date >= p_date_from)
-          and (p_date_to is null or trip_date <= p_date_to)
+          and (p_date_from is null or arrival_date >= p_date_from)
+          and (p_date_to is null or arrival_date <= p_date_to)
           and (cardinality(coalesce(p_driver_ids, '{}')) = 0
                or driver_id = any(p_driver_ids))
           and (cardinality(coalesce(p_truck_ids, '{}')) = 0
@@ -353,6 +368,9 @@ begin
                 'trip_date', record.trip_date,
                 'shipment_date', record.shipment_date,
                 'date_recorded', record.date_recorded,
+                'departure_at', record.departure_at,
+                'arrival_at', record.arrival_at,
+                'arrival_date', record.arrival_date,
                 'time_in', record.time_in,
                 'time_out', record.time_out,
                 'origin', record.origin,
