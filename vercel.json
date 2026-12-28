@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/favicon.ico",
+      "destination": "/api/index/favicon.ico"
+    },
+    {
       "source": "/(.*)",
       "destination": "/api/index/$1"
     }
