@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/favicon.ico",
-      "destination": "/api/index/favicon.ico"
+      "destination": "/static/favicon.svg"
     },
     {
       "source": "/(.*)",
